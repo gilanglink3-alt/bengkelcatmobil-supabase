@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Admin — Auto Body Repair</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<section class="auth-view" id="authView" aria-label="Masuk admin">
+  <div class="auth-card">
+    <p class="brand-mark"><span>Auto Body Repair</span> Admin</p>
+    <h1>Masuk untuk<br><em>mengelola situs.</em></h1>
+    <p class="auth-desc">Ubah daftar harga dan tambah foto galeri. Perubahan langsung tampil di <strong>bengkelcatmobil.biz.id</strong>.</p>
+    <form id="loginForm" class="form-stack" novalidate>
+      <div class="field">
+        <label for="loginEmail">Email admin</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="username" required placeholder="admin@bengkelcatmobil.biz.id">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Password admin">
+      </div>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Masuk</button>
+    </form>
+    <a class="back-link" href="../index.html">← Kembali ke situs</a>
+  </div>
+</section>
+
+<div class="app" id="appView" hidden>
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <a class="brand" href="./" aria-label="Admin Auto Body Repair">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Auto Body Repair <small>Admin</small></span>
+      </a>
+      <div class="header-actions">
+        <span class="admin-email" id="adminEmail"></span>
+        <a class="btn btn-ghost btn-sm" href="../index.html" target="_blank" rel="noopener">Lihat situs</a>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Menu admin">
+    <button class="tab" id="tab-prices" type="button" role="tab" aria-selected="true" aria-controls="panel-prices" tabindex="0">Daftar Harga</button>
+    <button class="tab" id="tab-gallery" type="button" role="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">Galeri Foto</button>
+    <button class="tab" id="tab-account" type="button" role="tab" aria-selected="false" aria-controls="panel-account" tabindex="-1">Akun</button>
+  </nav>
+
+  <main class="admin-main">
+    <section class="panel" id="panel-prices" role="tabpanel" aria-labelledby="tab-prices">
+      <div class="panel-head">
+        <div>
+          <h1>Daftar Harga</h1>
+          <p>Tampilkan, sembunyikan, atau ubah promo di bagian “Promo &amp; Harga”.</p>
+        </div>
+        <button class="btn btn-primary" id="addPriceBtn" type="button">+ Tambah harga</button>
+      </div>
+      <div class="item-list" id="priceList" aria-live="polite">
+        <p class="empty">Memuat data…</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Galeri Foto</h1>
+          <p>Unggah foto hasil pengerjaan. Foto aktif langsung tampil di situs.</p>
+        </div>
+        <button class="btn btn-primary" id="addPhotoBtn" type="button">+ Tambah foto</button>
+      </div>
+      <div class="gallery-admin-list" id="galleryList" aria-live="polite">
+        <p class="empty">Memuat data…</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Akun Admin</h1>
+          <p>Ganti password untuk akun admin yang sedang dipakai.</p>
+        </div>
+      </div>
+      <div class="account-card">
+        <div class="account-row">
+          <span class="label">Email admin</span>
+          <strong id="accountEmail"></strong>
+        </div>
+        <hr>
+        <form id="passwordForm" class="form-stack" novalidate>
+          <div class="field">
+            <label for="newPassword">Password baru</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter">
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Ulangi password baru</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Ketik ulang password">
+          </div>
+          <p class="form-error" id="passwordMsg" role="alert" hidden></p>
+          <div>
+            <button class="btn btn-primary" id="passwordSaveBtn" type="submit">Ganti password</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="modal" id="priceDialog" aria-labelledby="priceDialogTitle">
+  <form id="priceForm" novalidate>
+    <div class="modal-head">
+      <h2 id="priceDialogTitle">Tambah Harga</h2>
+      <button class="icon-btn" type="button" data-close="priceDialog" aria-label="Tutup">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="priceId">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="priceTitle">Nama layanan / judul</label>
+          <input id="priceTitle" type="text" required placeholder="Contoh: Cat sol lecet">
+        </div>
+        <div class="field">
+          <label for="priceMain">Harga utama</label>
+          <input id="priceMain" type="text" required placeholder="Contoh: 250 atau 6–8">
+        </div>
+        <div class="field">
+          <label for="priceUnit">Satuan</label>
+          <input id="priceUnit" type="text" list="unitOptions" placeholder="rb atau juta">
+          <datalist id="unitOptions">
+            <option value="rb"></option>
+            <option value="juta"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="priceBadge">Label kecil (opsional)</label>
+          <input id="priceBadge" type="text" placeholder="Min. 3 titik">
+        </div>
+        <div class="field">
+          <label for="priceNormal">Harga normal (opsional)</label>
+          <input id="priceNormal" type="text" placeholder="400">
+          <small>Akan ditampilkan dicoret, mis. “normal Rp400 rb”.</small>
+        </div>
+        <div class="field field--full">
+          <label for="priceNote">Catatan (opsional)</label>
+          <input id="priceNote" type="text" placeholder="per titik / Tergantung kondisi mobil">
+        </div>
+        <div class="field field--full">
+          <label for="priceDesc">Deskripsi singkat</label>
+          <textarea id="priceDesc" rows="3" placeholder="Jelaskan layanan ini singkat saja."></textarea>
+        </div>
+        <div class="field">
+          <label for="priceSort">Urutan tampil</label>
+          <input id="priceSort" type="number" inputmode="numeric" min="0" step="1" value="100">
+          <small>Angka kecil tampil lebih dulu.</small>
+        </div>
+        <div class="field check-stack">
+          <label class="check"><input id="priceFeatured" type="checkbox"> <span>Jadikan kartu unggulan</span></label>
+          <label class="check"><input id="priceActive" type="checkbox" checked> <span>Tampilkan di situs</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close="priceDialog">Batal</button>
+      <button class="btn btn-primary" id="priceSaveBtn" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="galleryDialog" aria-labelledby="galleryDialogTitle">
+  <form id="galleryForm" novalidate>
+    <div class="modal-head">
+      <h2 id="galleryDialogTitle">Tambah Foto</h2>
+      <button class="icon-btn" type="button" data-close="galleryDialog" aria-label="Tutup">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="galleryId">
+      <div class="preview-box">
+        <img id="galleryPreview" alt="Pratinjau foto" hidden>
+        <p class="preview-empty" id="galleryPreviewEmpty">Belum ada foto dipilih.</p>
+      </div>
+      <div class="field">
+        <label for="galleryFile">Foto</label>
+        <input id="galleryFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+        <small id="galleryFileNote">JPG, PNG, WebP, atau AVIF. Maks. 5 MB.</small>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="galleryCategory">Kategori</label>
+          <select id="galleryCategory">
+            <option value="cat">Pengecatan</option>
+            <option value="before-after">Sebelum–Sesudah</option>
+            <option value="body">Perbaikan Body</option>
+            <option value="poles">Poles &amp; Headlamp</option>
+            <option value="bengkel">Bengkel</option>
+            <option value="poster">Poster</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gallerySort">Urutan tampil</label>
+          <input id="gallerySort" type="number" inputmode="numeric" min="0" step="1" value="100">
+          <small>Angka kecil tampil lebih dulu.</small>
+        </div>
+        <div class="field field--full">
+          <label for="galleryCaption">Keterangan foto</label>
+          <textarea id="galleryCaption" rows="2" required placeholder="Contoh: Proses pengecatan Toyota Alphard"></textarea>
+        </div>
+        <div class="field field--full">
+          <label for="galleryAlt">Teks alternatif (opsional)</label>
+          <input id="galleryAlt" type="text" placeholder="Deskripsi untuk aksesibilitas & Google">
+          <small>Kalau kosong, memakai keterangan foto.</small>
+        </div>
+        <div class="field field--full">
+          <label class="check"><input id="galleryActive" type="checkbox" checked> <span>Tampilkan di situs</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close="galleryDialog">Batal</button>
+      <button class="btn btn-primary" id="gallerySaveBtn" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/vendor/supabase.min.js"></script>
+<script src="../supabase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
