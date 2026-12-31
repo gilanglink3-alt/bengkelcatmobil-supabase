@@ -72,16 +72,22 @@
     priceDialogTitle: byId('priceDialogTitle'),
     priceId: byId('priceId'),
     priceTitle: byId('priceTitle'),
-    priceMain: byId('priceMain'),
-    priceUnit: byId('priceUnit'),
+    priceText: byId('priceText'),
+    priceNormalText: byId('priceNormalText'),
     priceBadge: byId('priceBadge'),
-    priceNormal: byId('priceNormal'),
     priceNote: byId('priceNote'),
     priceDesc: byId('priceDesc'),
     priceSort: byId('priceSort'),
     priceFeatured: byId('priceFeatured'),
     priceActive: byId('priceActive'),
     priceSaveBtn: byId('priceSaveBtn'),
+    pricePreview: byId('pricePreview'),
+    pvBadge: byId('pvBadge'),
+    pvTitle: byId('pvTitle'),
+    pvMain: byId('pvMain'),
+    pvUnit: byId('pvUnit'),
+    pvNote: byId('pvNote'),
+    pvDesc: byId('pvDesc'),
     galleryDialog: byId('galleryDialog'),
     galleryForm: byId('galleryForm'),
     galleryDialogTitle: byId('galleryDialogTitle'),
@@ -254,6 +260,63 @@
 
   /* ---------- Prices ---------- */
 
+  function cleanPriceValue(value) {
+    return String(value || '').trim().replace(/^(?:(?:rp\.?|normal)\s*)+/i, '').trim();
+  }
+
+  function splitPriceValue(value) {
+    var text = cleanPriceValue(value);
+    var m = text.match(/^(.+?)\s*(rb\.?|ribu|juta|jt|k)$/i);
+    if (m) return { main: m[1], unit: m[2].replace(/\.$/, '') };
+    return { main: text, unit: '' };
+  }
+
+  function nextSortOrder(list) {
+    return list.reduce(function (max, row) {
+      var n = parseInt(row.sort_order, 10);
+      return isNaN(n) ? max : Math.max(max, n);
+    }, 0) + 10;
+  }
+
+  function rowPriceText(row) {
+    if (row.price_text) return row.price_text;
+    return ((row.price_main || '') + ' ' + (row.price_unit || '')).trim();
+  }
+
+  function rowNormalText(row) {
+    if (row.normal_text) return row.normal_text;
+    if (row.normal_price) return ((row.normal_price || '') + ' ' + (row.price_unit || '')).trim();
+    return '';
+  }
+
+  function updatePricePreview() {
+    if (!els.pricePreview) return;
+    els.pvTitle.textContent = els.priceTitle.value.trim() || 'Nama layanan';
+    var badge = els.priceBadge.value.trim();
+    els.pvBadge.textContent = badge;
+    els.pvBadge.hidden = !badge;
+    var parts = splitPriceValue(els.priceText.value);
+    els.pvMain.textContent = parts.main || '0';
+    els.pvUnit.textContent = parts.unit || '';
+    els.pvUnit.hidden = !parts.unit;
+    els.pricePreview.classList.toggle('is-featured', els.priceFeatured.checked);
+
+    var noteVal = els.priceNote.value.trim();
+    var normalVal = cleanPriceValue(els.priceNormalText.value);
+    clear(els.pvNote);
+    if (noteVal) els.pvNote.appendChild(document.createTextNode(noteVal));
+    if (normalVal) {
+      if (noteVal) els.pvNote.appendChild(document.createTextNode(' · '));
+      els.pvNote.appendChild(document.createTextNode('normal '));
+      els.pvNote.appendChild(make('s', '', 'Rp' + normalVal));
+    }
+    els.pvNote.hidden = !(noteVal || normalVal);
+
+    var descVal = els.priceDesc.value.trim();
+    els.pvDesc.textContent = descVal;
+    els.pvDesc.hidden = !descVal;
+  }
+
   function renderPrices() {
     clear(els.priceList);
     if (!state.prices.length) {
@@ -268,10 +331,9 @@
       if (!row.active) title.appendChild(make('span', 'pill pill--off', 'Nonaktif'));
       body.appendChild(title);
 
-      var priceText = 'Rp' + (row.price_main || '') + (row.price_unit ? ' ' + row.price_unit : '');
-      if (row.normal_price) {
-        priceText += ' · normal Rp' + row.normal_price + (row.price_unit ? ' ' + row.price_unit : '');
-      }
+      var priceText = 'Rp' + cleanPriceValue(rowPriceText(row));
+      var normal = cleanPriceValue(rowNormalText(row));
+      if (normal) priceText += ' · normal Rp' + normal;
       body.appendChild(make('p', 'admin-item-price', priceText));
 
       var meta = [];
@@ -290,52 +352,63 @@
   }
 
   function openPriceDialog(row) {
+    var nextSort = nextSortOrder(state.prices);
     state.editingPrice = row || null;
     els.priceForm.reset();
+    els.priceForm.querySelectorAll('details').forEach(function (d) { d.open = false; });
     els.priceId.value = row ? row.id : '';
     els.priceDialogTitle.textContent = row ? 'Edit Harga' : 'Tambah Harga';
     if (row) {
       els.priceTitle.value = row.title || '';
-      els.priceMain.value = row.price_main || '';
-      els.priceUnit.value = row.price_unit || '';
+      els.priceText.value = rowPriceText(row);
+      els.priceNormalText.value = rowNormalText(row);
       els.priceBadge.value = row.badge || '';
-      els.priceNormal.value = row.normal_price || '';
       els.priceNote.value = row.note || '';
       els.priceDesc.value = row.description || '';
-      els.priceSort.value = row.sort_order != null ? row.sort_order : 100;
+      els.priceSort.value = row.sort_order != null ? row.sort_order : nextSort;
       els.priceFeatured.checked = !!row.featured;
       els.priceActive.checked = row.active !== false;
     } else {
-      els.priceUnit.value = 'rb';
-      els.priceSort.value = 100;
+      els.priceSort.value = nextSort;
       els.priceFeatured.checked = false;
       els.priceActive.checked = true;
     }
+    updatePricePreview();
     els.priceDialog.showModal();
     setTimeout(function () { els.priceTitle.focus(); }, 0);
   }
 
   els.addPriceBtn.addEventListener('click', function () { openPriceDialog(null); });
 
+  ['input', 'change'].forEach(function (evt) {
+    [els.priceTitle, els.priceText, els.priceNormalText, els.priceNote, els.priceBadge, els.priceDesc, els.priceFeatured].forEach(function (el) {
+      if (el) el.addEventListener(evt, updatePricePreview);
+    });
+  });
+
   els.priceForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     if (state.savingPrice) return;
     var title = els.priceTitle.value.trim();
-    var main = els.priceMain.value.trim();
+    var priceVal = cleanPriceValue(els.priceText.value);
     if (!title) { toast('Nama layanan wajib diisi.', true); els.priceTitle.focus(); return; }
-    if (!main) { toast('Harga utama wajib diisi.', true); els.priceMain.focus(); return; }
-    var sort = parseInt(els.priceSort.value, 10);
-    if (isNaN(sort) || sort < 0) sort = 100;
+    if (!priceVal) { toast('Harga wajib diisi. Contoh: 250 rb', true); els.priceText.focus(); return; }
+    var normalVal = cleanPriceValue(els.priceNormalText.value);
 
     var editing = state.editingPrice;
+    var sortRaw = els.priceSort.value.trim();
+    var sort = parseInt(sortRaw, 10);
+    if (sortRaw === '' || isNaN(sort) || sort < 0) {
+      sort = editing ? editing.sort_order : nextSortOrder(state.prices);
+    }
+
     var payload = {
       sort_order: sort,
       badge: els.priceBadge.value.trim(),
       title: title,
-      price_main: main,
-      price_unit: els.priceUnit.value.trim(),
+      price_text: priceVal,
+      normal_text: normalVal,
       note: els.priceNote.value.trim(),
-      normal_price: els.priceNormal.value.trim(),
       description: els.priceDesc.value.trim(),
       featured: els.priceFeatured.checked,
       active: els.priceActive.checked
@@ -429,15 +502,17 @@
   }
 
   function openGalleryDialog(row) {
+    var nextSort = nextSortOrder(state.gallery);
     state.editingGallery = row || null;
     state.galleryFile = null;
     els.galleryForm.reset();
+    els.galleryForm.querySelectorAll('details').forEach(function (d) { d.open = false; });
     els.galleryId.value = row ? row.id : '';
     els.galleryDialogTitle.textContent = row ? 'Edit Foto' : 'Tambah Foto';
     els.galleryFile.value = '';
     if (row) {
       els.galleryCategory.value = row.category || 'cat';
-      els.gallerySort.value = row.sort_order != null ? row.sort_order : 100;
+      els.gallerySort.value = row.sort_order != null ? row.sort_order : nextSort;
       els.galleryCaption.value = row.caption || '';
       els.galleryAlt.value = row.alt_text || '';
       els.galleryActive.checked = row.active !== false;
@@ -445,7 +520,7 @@
       els.galleryFileNote.textContent = 'Biarkan kosong kalau tidak ganti foto. JPG, PNG, WebP, atau AVIF. Maks. 5 MB.';
     } else {
       els.galleryCategory.value = 'cat';
-      els.gallerySort.value = 100;
+      els.gallerySort.value = nextSort;
       els.galleryCaption.value = '';
       els.galleryAlt.value = '';
       els.galleryActive.checked = true;
@@ -512,8 +587,11 @@
     if (!caption) { toast('Keterangan foto wajib diisi.', true); els.galleryCaption.focus(); return; }
     if (!editing && !state.galleryFile) { toast('Pilih foto yang mau diunggah.', true); els.galleryFile.focus(); return; }
 
-    var sort = parseInt(els.gallerySort.value, 10);
-    if (isNaN(sort) || sort < 0) sort = 100;
+    var sortRaw = els.gallerySort.value.trim();
+    var sort = parseInt(sortRaw, 10);
+    if (sortRaw === '' || isNaN(sort) || sort < 0) {
+      sort = editing ? editing.sort_order : nextSortOrder(state.gallery);
+    }
     var category = els.galleryCategory.value;
     if (!CAT_LABELS[category]) category = 'cat';
     var alt = els.galleryAlt.value.trim() || caption;

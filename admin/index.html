@@ -62,7 +62,7 @@
       <div class="panel-head">
         <div>
           <h1>Daftar Harga</h1>
-          <p>Tampilkan, sembunyikan, atau ubah promo di bagian “Promo &amp; Harga”.</p>
+          <p>Cukup tulis harga seperti sehari-hari, misalnya <strong>250 rb</strong> atau <strong>6–7 juta</strong>. Perubahan langsung tampil di situs.</p>
         </div>
         <button class="btn btn-primary" id="addPriceBtn" type="button">+ Tambah harga</button>
       </div>
@@ -75,7 +75,7 @@
       <div class="panel-head">
         <div>
           <h1>Galeri Foto</h1>
-          <p>Unggah foto hasil pengerjaan. Foto aktif langsung tampil di situs.</p>
+          <p>Pilih foto, tulis keterangan, lalu simpan. Foto aktif langsung tampil di galeri situs.</p>
         </div>
         <button class="btn btn-primary" id="addPhotoBtn" type="button">+ Tambah foto</button>
       </div>
@@ -124,50 +124,56 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="priceId">
+      <div class="price-preview-box">
+        <p class="preview-caption">Pratinjau kartu di situs</p>
+        <div class="price-preview" id="pricePreview">
+          <p class="pv-tag" id="pvBadge" hidden></p>
+          <h3 class="pv-title" id="pvTitle">Nama layanan</h3>
+          <p class="pv-price"><span class="pv-rp">Rp</span><span id="pvMain">0</span><span class="pv-unit" id="pvUnit"></span></p>
+          <p class="pv-note" id="pvNote" hidden></p>
+          <p class="pv-desc" id="pvDesc" hidden></p>
+        </div>
+      </div>
       <div class="form-grid">
         <div class="field field--full">
-          <label for="priceTitle">Nama layanan / judul</label>
+          <label for="priceTitle">Nama layanan</label>
           <input id="priceTitle" type="text" required placeholder="Contoh: Cat sol lecet">
         </div>
-        <div class="field">
-          <label for="priceMain">Harga utama</label>
-          <input id="priceMain" type="text" required placeholder="Contoh: 250 atau 6–8">
-        </div>
-        <div class="field">
-          <label for="priceUnit">Satuan</label>
-          <input id="priceUnit" type="text" list="unitOptions" placeholder="rb atau juta">
-          <datalist id="unitOptions">
-            <option value="rb"></option>
-            <option value="juta"></option>
-          </datalist>
-        </div>
-        <div class="field">
-          <label for="priceBadge">Label kecil (opsional)</label>
-          <input id="priceBadge" type="text" placeholder="Min. 3 titik">
-        </div>
-        <div class="field">
-          <label for="priceNormal">Harga normal (opsional)</label>
-          <input id="priceNormal" type="text" placeholder="400">
-          <small>Akan ditampilkan dicoret, mis. “normal Rp400 rb”.</small>
+        <div class="field field--full">
+          <label for="priceText">Harga</label>
+          <input id="priceText" type="text" required placeholder="Contoh: 250 rb atau 6–7 juta">
+          <small>Tulis lengkap dengan satuannya. Contoh: 250 rb, 400 rb, 6–7 juta.</small>
         </div>
         <div class="field field--full">
-          <label for="priceNote">Catatan (opsional)</label>
-          <input id="priceNote" type="text" placeholder="per titik / Tergantung kondisi mobil">
+          <label for="priceNormalText">Harga coret (opsional)</label>
+          <input id="priceNormalText" type="text" placeholder="Contoh: 400 rb">
+          <small>Biarkan kosong kalau tidak ada harga normal yang dicoret.</small>
+        </div>
+        <div class="field field--full">
+          <label for="priceNote">Catatan kecil (opsional)</label>
+          <input id="priceNote" type="text" placeholder="Contoh: per titik / Tergantung kondisi mobil">
+        </div>
+        <div class="field field--full">
+          <label for="priceBadge">Label pojok (opsional)</label>
+          <input id="priceBadge" type="text" placeholder="Contoh: Min. 3 titik">
         </div>
         <div class="field field--full">
           <label for="priceDesc">Deskripsi singkat</label>
           <textarea id="priceDesc" rows="3" placeholder="Jelaskan layanan ini singkat saja."></textarea>
         </div>
-        <div class="field">
-          <label for="priceSort">Urutan tampil</label>
-          <input id="priceSort" type="number" inputmode="numeric" min="0" step="1" value="100">
-          <small>Angka kecil tampil lebih dulu.</small>
-        </div>
-        <div class="field check-stack">
-          <label class="check"><input id="priceFeatured" type="checkbox"> <span>Jadikan kartu unggulan</span></label>
+        <div class="field field--full check-stack">
+          <label class="check"><input id="priceFeatured" type="checkbox"> <span>Jadikan kartu unggulan (latar terang)</span></label>
           <label class="check"><input id="priceActive" type="checkbox" checked> <span>Tampilkan di situs</span></label>
         </div>
       </div>
+      <details class="advanced">
+        <summary>Pengaturan lanjutan (opsional)</summary>
+        <div class="field">
+          <label for="priceSort">Urutan tampil</label>
+          <input id="priceSort" type="number" inputmode="numeric" min="0" step="1" value="100">
+          <small>Angka kecil tampil lebih dulu. Kosongkan saja kalau ragu.</small>
+        </div>
+      </details>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" data-close="priceDialog">Batal</button>
@@ -194,7 +200,7 @@
         <small id="galleryFileNote">JPG, PNG, WebP, atau AVIF. Maks. 5 MB.</small>
       </div>
       <div class="form-grid">
-        <div class="field">
+        <div class="field field--full">
           <label for="galleryCategory">Kategori</label>
           <select id="galleryCategory">
             <option value="cat">Pengecatan</option>
@@ -205,24 +211,29 @@
             <option value="poster">Poster</option>
           </select>
         </div>
-        <div class="field">
-          <label for="gallerySort">Urutan tampil</label>
-          <input id="gallerySort" type="number" inputmode="numeric" min="0" step="1" value="100">
-          <small>Angka kecil tampil lebih dulu.</small>
-        </div>
         <div class="field field--full">
           <label for="galleryCaption">Keterangan foto</label>
           <textarea id="galleryCaption" rows="2" required placeholder="Contoh: Proses pengecatan Toyota Alphard"></textarea>
         </div>
         <div class="field field--full">
-          <label for="galleryAlt">Teks alternatif (opsional)</label>
-          <input id="galleryAlt" type="text" placeholder="Deskripsi untuk aksesibilitas & Google">
-          <small>Kalau kosong, memakai keterangan foto.</small>
-        </div>
-        <div class="field field--full">
           <label class="check"><input id="galleryActive" type="checkbox" checked> <span>Tampilkan di situs</span></label>
         </div>
       </div>
+      <details class="advanced">
+        <summary>Pengaturan lanjutan (opsional)</summary>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gallerySort">Urutan tampil</label>
+            <input id="gallerySort" type="number" inputmode="numeric" min="0" step="1" value="100">
+            <small>Angka kecil tampil lebih dulu.</small>
+          </div>
+          <div class="field">
+            <label for="galleryAlt">Teks alternatif foto</label>
+            <input id="galleryAlt" type="text" placeholder="Otomatis pakai keterangan">
+            <small>Untuk aksesibilitas &amp; Google. Boleh dikosongkan.</small>
+          </div>
+        </div>
+      </details>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" data-close="galleryDialog">Batal</button>

@@ -6,6 +6,28 @@
 
   var client = window.supabase.createClient(cfg.url, cfg.key);
 
+  function cleanPrice(value) {
+    return String(value || '').trim().replace(/^(rp\.?|normal)\s*/i, '').trim();
+  }
+
+  function splitPrice(value) {
+    var text = cleanPrice(value);
+    var m = text.match(/^(.+?)\s*(rb\.?|ribu|juta|jt|k)$/i);
+    if (m) return { main: m[1], unit: m[2].replace(/\.$/, '') };
+    return { main: text, unit: '' };
+  }
+
+  function priceText(row) {
+    if (row.price_text) return row.price_text;
+    return ((row.price_main || '') + ' ' + (row.price_unit || '')).trim();
+  }
+
+  function normalText(row) {
+    if (row.normal_text) return row.normal_text;
+    if (row.normal_price) return (row.normal_price + ' ' + (row.price_unit || '')).trim();
+    return '';
+  }
+
   function renderPrices(rows) {
     var grid = document.querySelector('.price-grid');
     if (!grid || !rows.length) return;
@@ -32,24 +54,26 @@
       rp.className = 'rp';
       rp.textContent = 'Rp';
       price.appendChild(rp);
-      price.appendChild(document.createTextNode(row.price_main || ''));
-      if (row.price_unit) {
+      var parts = splitPrice(priceText(row));
+      price.appendChild(document.createTextNode(parts.main));
+      if (parts.unit) {
         var unit = document.createElement('span');
         unit.className = 'unit';
-        unit.textContent = row.price_unit;
+        unit.textContent = parts.unit;
         price.appendChild(unit);
       }
       card.appendChild(price);
 
-      if (row.note || row.normal_price) {
+      var normal = normalText(row);
+      if (row.note || normal) {
         var note = document.createElement('p');
         note.className = 'price-note';
         note.appendChild(document.createTextNode(row.note || ''));
-        if (row.normal_price) {
+        if (normal) {
           if (row.note) note.appendChild(document.createTextNode(' · '));
           note.appendChild(document.createTextNode('normal '));
           var s = document.createElement('s');
-          s.textContent = 'Rp' + row.normal_price + (row.price_unit ? ' ' + row.price_unit : '');
+          s.textContent = 'Rp' + cleanPrice(normal);
           note.appendChild(s);
         }
         card.appendChild(note);
